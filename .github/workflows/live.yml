@@ -1,10 +1,11 @@
-# Keeps the places and roads of the app current. Every two hours the newest changes of OpenStreetMap are taken over, both are built anew,
+# Keeps the places and roads of the app current. About every two hours the newest changes of OpenStreetMap are taken over, both are built anew,
 # compared with what is published, driven over by the app's own code, and only then published. If anything looks wrong, the last good data stays.
 # How it works: data/README.md
 name: Live data
 
 on:
-  schedule: [{ cron: "23 */2 * * *" }]
+  # GitHub drops some of its starting times. So there is one every half hour, and most of them only find that the data is still new.
+  schedule: [{ cron: "8,38 * * * *" }]
   workflow_dispatch:
   push:
     branches: [main]
@@ -16,7 +17,27 @@ permissions:
 concurrency: { group: live, cancel-in-progress: false }
 
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { go: "${{ steps.age.outputs.go }}" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { sparse-checkout: live.json, sparse-checkout-cone-mode: false }
+      - id: age
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import datetime, json, os
+          at = datetime.datetime.fromtimestamp(json.load(open("live.json"))["at"] / 1000, datetime.timezone.utc)
+          old = datetime.datetime.now(datetime.timezone.utc) - at
+          go = os.environ["GITHUB_EVENT_NAME"] != "schedule" or old > datetime.timedelta(minutes=110)
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={str(go).lower()}\n")
+          print(f"The data is of {at:%d %B, %H:%M} UTC, {old.total_seconds() / 60:.0f} minutes old:", "time for new data." if go else "still new.")
+          PY
+
   live:
+    needs: due
+    if: needs.due.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" }
