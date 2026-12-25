@@ -19,6 +19,7 @@
   <a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="36" height="36">Nearly There</a>
   <nav>
     <a href="#how"><span lang="en">How it works</span><span lang="ta">எப்படி</span></a>
+    <a href="#way"><span lang="en">Directions</span><span lang="ta">வழி</span></a>
     <a href="#privacy"><span lang="en">Privacy</span><span lang="ta">தனியுரிமை</span></a>
     <button id="lang" type="button"><span lang="en">தமிழ்</span><span lang="ta">English</span></button>
   </nav>
@@ -71,9 +72,29 @@
     <ol>
       <li><figure><img src="assets/shot-invite.webp" alt="" width="360" height="760" loading="lazy"></figure><h3><span lang="en">Invite one friend</span><span lang="ta">ஒரு நண்பரை அழையுங்கள்</span></h3><p><span lang="en">Set where you start and send the link. It works for one person and ends with the meetup.</span><span lang="ta">தொடங்கும் இடத்தை அமைத்து இணைப்பை அனுப்புங்கள். ஒருவருக்கு மட்டும்; சந்திப்புடன் முடிந்துவிடும்.</span></p></li>
       <li><figure><img src="assets/shot-places.webp" alt="" width="360" height="760" loading="lazy"></figure><h3><span lang="en">Like the same place</span><span lang="ta">ஒரே இடத்தை விரும்புங்கள்</span></h3><p><span lang="en">Up to ten places, each with both travel times. When you both like one, it is settled.</span><span lang="ta">பத்து இடங்கள் வரை, ஒவ்வொன்றிலும் இருவரின் பயண நேரம். இருவருக்கும் ஒன்று பிடித்தால் முடிவாகிவிடும்.</span></p></li>
-      <li><figure><img src="assets/shot-trip.webp" alt="" width="360" height="760" loading="lazy"></figure><h3><span lang="en">See each other arrive</span><span lang="ta">வருவதைப் பாருங்கள்</span></h3><p><span lang="en">Share your way with one tap, stop with one tap. Your maps app shows the turns.</span><span lang="ta">ஒரே தட்டலில் பகிருங்கள், ஒரே தட்டலில் நிறுத்துங்கள். வழியை உங்கள் வரைபடச் செயலி காட்டும்.</span></p></li>
+      <li><figure><img src="assets/shot-trip.webp" alt="" width="360" height="760" loading="lazy"></figure><h3><span lang="en">See each other arrive</span><span lang="ta">வருவதைப் பாருங்கள்</span></h3><p><span lang="en">Share your way with one tap, stop with one tap. The app leads you there in 3D, or your own maps app does.</span><span lang="ta">ஒரே தட்டலில் பகிருங்கள், ஒரே தட்டலில் நிறுத்துங்கள். இந்தச் செயலி முப்பரிமாணத்தில் வழி காட்டும்; அல்லது உங்கள் வரைபடச் செயலியில் திறக்கலாம்.</span></p></li>
     </ol>
   </div></div>
+</section>
+
+<section class="film up" id="way" aria-label="A ride up the Kathipara flyover">
+  <div class="screen">
+    <canvas id="ride" aria-hidden="true"></canvas>
+    <div class="sign" aria-hidden="true"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M6 40H22C31 40 30 14 41 14" fill="none" stroke="#17153B" stroke-width="7" stroke-linecap="round"/><path d="M34 5l10 9-10 9z" fill="#17153B"/><path d="M8 27h9M40 40h3" stroke="#17153B66" stroke-width="5" stroke-linecap="round"/></svg><p><b id="far"></b><span lang="en">Up onto the flyover</span><span lang="ta">மேம்பாலத்தில் ஏறுங்கள்</span></p></div>
+    <div class="line now" data-from="-1" data-to=".3">
+      <h2><span lang="en">“Turn right” is no help at a flyover.</span><span lang="ta">மேம்பாலத்தில் “வலப்பக்கம் திரும்பு” உதவாது.</span></h2>
+      <p><span lang="en">Two roads begin side by side. One climbs, one stays below. The app shows which one is yours, well before you get there.</span><span lang="ta">இரு சாலைகள் அருகருகே தொடங்கும். ஒன்று ஏறும், ஒன்று கீழேயே செல்லும். உங்களுடையது எது என்பதைச் செயலி முன்கூட்டியே காட்டும்.</span></p>
+    </div>
+    <div class="line" data-from=".33" data-to=".66">
+      <h2><span lang="en">So it says: up onto the flyover.</span><span lang="ta">எனவே அது சொல்லும்: மேம்பாலத்தில் ஏறுங்கள்.</span></h2>
+      <p><span lang="en">This is Kathipara in Chennai, from the same map data as in the app. The pale blue road is the one that is easily taken by mistake.</span><span lang="ta">இது சென்னையின் கத்திப்பாரா; செயலியில் உள்ள அதே வரைபடத் தகவல். வெளிர்நீலச் சாலை, தவறுதலாக எளிதில் செல்லக்கூடியது.</span></p>
+    </div>
+    <div class="line" data-from=".7" data-to="2">
+      <h2><span lang="en">Your watch tells your wrist.</span><span lang="ta">உங்கள் கடிகாரம் மணிக்கட்டில் தட்டிச் சொல்லும்.</span></h2>
+      <p><span lang="en">A Galaxy Watch shows the same road. It buzzes upwards for “up” and downwards for “stay below”, so your eyes stay on the traffic.</span><span lang="ta">Galaxy Watch அதே சாலையைக் காட்டும். “ஏறு” என்றால் அதிர்வு உயரும், “கீழே” என்றால் தாழும். உங்கள் கண்கள் போக்குவரத்தின் மீதே இருக்கட்டும்.</span></p>
+      <p class="small"><span lang="en">Directions are on trial. Road signs and what you see come first.</span><span lang="ta">வழிகாட்டல் சோதனையில் உள்ளது. சாலை அறிவிப்புகளும் நீங்கள் காண்பதுமே முதன்மை.</span></p>
+    </div>
+  </div>
 </section>
 
 <section class="private" id="privacy">
@@ -101,6 +122,12 @@
       <div class="meet" aria-hidden="true"><i class="m"></i><i class="k"></i></div>
       <a class="go dark" href="https://github.com/vikramma27/nearly-there-app/releases/latest/download/nearly-there.apk"><span lang="en">Download the app</span><span lang="ta">செயலியைப் பதிவிறக்கு</span></a>
       <p class="fine" id="release"></p>
+      <div class="try" id="try">
+        <h3><span lang="en">Version 1.1 is being tested</span><span lang="ta">பதிப்பு 1.1 சோதனையில் உள்ளது</span></h3>
+        <p><span lang="en">The 3D directions, the watch app and the places that renew themselves come with 1.1. The download above is still 1.0. If you want to try 1.1 now, take the test version. It can still have faults.</span><span lang="ta">முப்பரிமாண வழிகாட்டுதல், கடிகாரச் செயலி, தானாகப் புதுப்பிக்கப்படும் இடங்கள் ஆகியவை 1.1 உடன் வருகின்றன. மேலே உள்ள பதிவிறக்கம் இன்னும் 1.0 தான். இப்போதே 1.1 ஐ முயல விரும்பினால் சோதனைப் பதிப்பை எடுங்கள். அதில் இன்னும் பிழைகள் இருக்கலாம்.</span></p>
+        <p class="wear"><a href="https://github.com/vikramma27/nearly-there-app/releases"><span lang="en">Test versions on GitHub</span><span lang="ta">GitHub இல் சோதனைப் பதிப்புகள்</span></a></p>
+      </div>
+      <p class="wear"><a href="watch.html"><span lang="en">You have a Galaxy Watch? Put it on your wrist too</span><span lang="ta">Galaxy Watch உள்ளதா? மணிக்கட்டிலும் நிறுவுங்கள்</span></a></p>
     </div>
     <ol class="steps">
       <li><span lang="en">Open the downloaded file. Android asks whether your browser may install apps. Allow it for this once.</span><span lang="ta">பதிவிறக்கிய கோப்பைத் திறங்கள். உங்கள் உலாவி செயலிகளை நிறுவலாமா என்று ஆண்ட்ராய்டு கேட்கும். இம்முறை அனுமதியுங்கள்.</span></li>
@@ -113,11 +140,14 @@
 
 <footer>
   <div class="in">
-    <p><span lang="en">Travel times are estimates from road data, without live traffic. Places come from OpenStreetMap; the app says which ones were checked and when.</span><span lang="ta">பயண நேரங்கள் சாலைத் தகவலிலிருந்து கணிக்கப்பட்டவை; நேரடி நெரிசல் கணக்கில் இல்லை. இடங்கள் OpenStreetMap இலிருந்து வருகின்றன; எவை, எப்போது சரிபார்க்கப்பட்டன என்பதைச் செயலி சொல்லும்.</span></p>
+    <p><span lang="en">Places and roads are renewed every two hours from the newest OpenStreetMap, and the app says how old they are. Travel times come from road data and follow your real speed on the way. Traffic jams further ahead are not known.</span><span lang="ta">இடங்களும் சாலைகளும் இரண்டு மணி நேரத்திற்கு ஒருமுறை புதிய OpenStreetMap இலிருந்து புதுப்பிக்கப்படுகின்றன; அவை எப்போதைய நிலவரம் என்பதைச் செயலி சொல்லும். பயண நேரங்கள் சாலைத் தகவலிலிருந்து கணிக்கப்பட்டு, வழியில் உங்கள் உண்மையான வேகத்தைப் பின்பற்றும். முன்னால் உள்ள நெரிசல் தெரியாது.</span></p>
+    <p id="fresh" hidden></p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Type: Anek Tamil by Ek Type (OFL) · <a href="privacy.html"><span lang="en">Privacy</span><span lang="ta">தனியுரிமை</span></a> · <a href="https://github.com/vikramma27/nearly-there-app/issues"><span lang="en">Questions and problems</span><span lang="ta">கேள்விகளும் சிக்கல்களும்</span></a></p>
   </div>
 </footer>
 <script src="assets/scene.js"></script>
 <script src="assets/film.js"></script>
+<script src="assets/up-data.js"></script>
+<script src="assets/up.js"></script>
 </body>
 </html>

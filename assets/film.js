@@ -4,11 +4,17 @@ document.getElementById('lang').onclick=()=>{const l=root.dataset.l==='ta'?'en':
 const head=document.querySelector('header')
 const rel=document.getElementById('release')
 if(rel)fetch('assets/release.json').then(r=>r.ok?r.json():null).then(r=>{if(r)rel.textContent=`${r.version} · ${r.mb} MB · ${r.date}`}).catch(()=>{})
+// How new the places and roads are. The app fetches the same file.
+const fresh=document.getElementById('fresh')
+if(fresh)fetch('live.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return
+const say=()=>{const ta=document.documentElement.lang==='ta',d=new Date(j.at).toLocaleString(ta?'ta-IN':'en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}),n=j.places.toLocaleString('en-IN')
+fresh.textContent=ta?`இப்போது: ${n} இடங்கள், வரைபடம் ${d} நிலவரம்`:`Right now: ${n} places, map as of ${d}`;fresh.hidden=false}
+say();new MutationObserver(say).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}).catch(()=>{})
 
 const film=document.querySelector('.film'),cv=document.getElementById('map')
 if(film&&cv&&window.CanvasRenderingContext2D){
 const g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches
-const S=SCENE,lines=[...document.querySelectorAll('.line')],hint=document.querySelector('.hint'),credit=document.querySelector('.credit')
+const S=SCENE,lines=[...film.querySelectorAll('.line')],hint=document.querySelector('.hint'),credit=document.querySelector('.credit')
 const paths=S.roads.map(l=>{const p=new Path2D;for(const s of l){let x=s[0],y=s[1];p.moveTo(x,y);for(let i=2;i<s.length;i+=2)p.lineTo(x+=s[i],y+=s[i+1])}return p})
 const way=f=>{const p=[];let d=0;for(let i=0;i<f.length;i+=2){if(i)d+=Math.hypot(f[i]-f[i-2],f[i+1]-f[i-1]);p.push([f[i],f[i+1],d])}return{p,d}}
 const A=way(S.a),B=way(S.b),P=S.place.at
