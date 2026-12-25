@@ -237,8 +237,9 @@ const paint=c=>{
 
 // ---- What happens when
 const $=q=>document.querySelector(q),pins={m:$('.pin3.m'),k:$('.pin3.k'),g:$('.pin3.g')},lines=[...film.querySelectorAll('.line')],turns=[...up.querySelectorAll('.line')],sign=$('.sign'),wrist=$('.wrist'),dist=$('#far'),ta=$('#left-a'),tb=$('#left-b'),race=$('.count'),iris=$('.iris')
-const put=(e,c,x,y,z,al,dx=0)=>{const s=al>.01&&show(c,x,y,z);if(s&&c.busy)al*=1-span(s[2],2200,3600)*c.busy;if(!s||s[0]<-60||s[0]>w+60||s[1]<-60||s[1]>h+80){e.style.opacity=0;return}e.style.opacity=al;e.style.transform=`translate(${(s[0]+dx).toFixed(1)}px,${s[1].toFixed(1)}px)`}
-let told='';const words=(l,p)=>{for(const e of l)e.classList.toggle('now',p>=+e.dataset.from&&p<+e.dataset.to)}
+// A pin never stands on the words: it fades while they are there, and its light still shows the place.
+let text=[];const clear=new Map,put=(e,c,x,y,z,al,dx=0)=>{const s=al>.01&&show(c,x,y,z);if(s&&c.busy)al*=1-span(s[2],2200,3600)*c.busy;if(s){const d=text.reduce((d,e)=>{const b=e.getBoundingClientRect();return b.width?Math.min(d,Math.max(b.left-s[0]-dx,s[0]+dx-b.right,b.top-s[1],s[1]-b.bottom)):d},99),k=clear.get(e)??1,n=k+(span(d,14,46)-k)*.14;clear.set(e,n);al*=n}if(!s||s[0]<-60||s[0]>w+60||s[1]<-60||s[1]>h+80){e.style.opacity=0;return}e.style.opacity=al;e.style.transform=`translate(${(s[0]+dx).toFixed(1)}px,${s[1].toFixed(1)}px)`}
+let told='';const words=(l,p)=>{let n=null;for(const e of l)if(e.classList.toggle('now',p>=+e.dataset.from&&p<+e.dataset.to))n=e;if(text.of!==n){text=n?[...n.querySelectorAll('h1>[lang],h2>[lang],p>[lang]')]:[];text.of=n}}
 const scene=(y,t)=>{ // t: milliseconds since the start
   const c=now;c.T=t/1000%3600;c.trails=[];c.sparks=[];c.fire=0;c.ring=0;c.ringA=0;c.goalA=0;c.dim=0;c.power=1;c.black=0;let s
   const f=inside('film',y),pin={m:0,k:0,g:0};let ga=1,gb=1
