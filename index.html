@@ -7,12 +7,17 @@
 <meta name="description" content="A free Android app for two people in Tamil Nadu: pick a place that is fair to both, and see each other arrive.">
 <meta property="og:title" content="Nearly There">
 <meta property="og:description" content="Pick a fair place. See each other arrive.">
-<meta property="og:image" content="https://vikramma27.github.io/nearly-there-app/assets/card.png">
+<meta property="og:image" content="https://vikramma27.github.io/nearly-there-app/assets/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17153B">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/world.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-<script>try{const l=localStorage.getItem('l')||(navigator.language||'').slice(0,2);if(l==='ta')document.documentElement.dataset.l=document.documentElement.lang='ta'}catch(e){}</script>
+<script>try{const l=localStorage.getItem('l')||(navigator.language||'').slice(0,2);if(l==='ta')document.documentElement.dataset.l=document.documentElement.lang='ta'}catch(e){}
+if(window.WebGL2RenderingContext&&window.DecompressionStream&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&location.search!=='?still')document.documentElement.classList.add('live')</script>
 </head>
 <body>
 <header>
@@ -21,37 +26,48 @@
     <a href="#how"><span lang="en">How it works</span><span lang="ta">எப்படி</span></a>
     <a href="#way"><span lang="en">Directions</span><span lang="ta">வழி</span></a>
     <a href="#privacy"><span lang="en">Privacy</span><span lang="ta">தனியுரிமை</span></a>
+    <a class="get-it" href="#get"><span lang="en">Get the app</span><span lang="ta">செயலியைப் பெறு</span></a>
     <button id="lang" type="button"><span lang="en">தமிழ்</span><span lang="ta">English</span></button>
   </nav>
 </header>
 
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="over" aria-hidden="true">
+  <div class="pin3 g"><i></i></div>
+  <div class="pin3 m"><b><span lang="en">M</span><span lang="ta">மீ</span></b></div>
+  <div class="pin3 k"><b><span lang="en">K</span><span lang="ta">க</span></b></div>
+  <div class="iris"></div>
+</div>
 <main id="top">
 <section class="film" aria-label="Two friends on their way through Chennai">
   <div class="screen">
-    <canvas id="map" aria-hidden="true"></canvas>
-    <div class="line now" data-from="-1" data-to=".13">
+    <div class="line open now" data-from="-1" data-to=".07">
       <h1><span lang="en">Pick a fair place. See each other arrive.</span><span lang="ta">நியாயமான ஓர் இடம். இருவரும் வந்து சேர்வதைப் பாருங்கள்.</span></h1>
       <p><span lang="en">A free Android app for two people in Tamil Nadu.</span><span lang="ta">தமிழ்நாட்டில் இருவருக்கான இலவச ஆண்ட்ராய்டு செயலி.</span></p>
-      <a class="go" href="#get"><span lang="en">Get the app</span><span lang="ta">செயலியைப் பெறு</span></a>
+      <div class="acts"><a class="go" href="#get"><span lang="en">Get the app</span><span lang="ta">செயலியைப் பெறு</span></a><button class="play" type="button" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><span lang="en">Play the film</span><span lang="ta">படத்தைப் பாருங்கள்</span></button></div>
     </div>
-    <div class="line" data-from=".15" data-to=".34">
-      <h2><span lang="en">Meena is at Chennai Central. Kavin is in Tambaram.</span><span lang="ta">மீனா சென்னை சென்ட்ரலில். கவின் தாம்பரத்தில்.</span></h2>
-      <p><span lang="en">She rides a two-wheeler. He takes the car. They want to meet.</span><span lang="ta">அவர் இருசக்கர வாகனத்தில். இவர் காரில். சந்திக்க வேண்டும்.</span></p>
+    <div class="line" data-from=".115" data-to=".235">
+      <h2><span lang="en">Meena is at Chennai Central.</span><span lang="ta">மீனா சென்னை சென்ட்ரலில்.</span></h2>
+      <p><span lang="en">She rides a two-wheeler.</span><span lang="ta">அவர் இருசக்கர வாகனத்தில்.</span></p>
     </div>
-    <div class="line" data-from=".37" data-to=".53">
+    <div class="line" data-from=".3" data-to=".39">
+      <h2><span lang="en">Kavin is in Tambaram.</span><span lang="ta">கவின் தாம்பரத்தில்.</span></h2>
+      <p><span lang="en">He takes the car. They want to meet.</span><span lang="ta">இவர் காரில். சந்திக்க வேண்டும்.</span></p>
+    </div>
+    <div class="line" data-from=".435" data-to=".55">
       <h2><span lang="en">This is the middle of the map. It is fair to the map.</span><span lang="ta">இது வரைபடத்தின் நடு. வரைபடத்துக்கு மட்டுமே நியாயம்.</span></h2>
       <p><span lang="en">It knows nothing of rivers, railway lines and one-way streets.</span><span lang="ta">ஆறுகள், ரயில் பாதைகள், ஒருவழிச் சாலைகள் அதற்குத் தெரியாது.</span></p>
     </div>
-    <div class="line" data-from=".56" data-to=".79">
-      <h2><span lang="en"><b id="ta">27</b> minutes for her. <b id="tb">31</b> for him.</span><span lang="ta">அவருக்கு <b id="ta2">27</b> நிமிடம். இவருக்கு <b id="tb2">31</b>.</span></h2>
+    <div class="line trip" data-from=".6" data-to=".82">
+      <h2><span lang="en">27 minutes for her. 31 for him.</span><span lang="ta">அவருக்கு 27 நிமிடம். இவருக்கு 31.</span></h2>
       <p><span lang="en">Nearly There measures both trips along the real roads and looks for the place where they match.</span><span lang="ta">உண்மையான சாலைகளில் இரு பயணங்களையும் அளந்து, இரண்டும் பொருந்தும் இடத்தை Nearly There தேடுகிறது.</span></p>
     </div>
-    <div class="line" data-from=".82" data-to="2">
+    <div class="line made" data-from=".875" data-to=".966">
       <h2><span lang="en">You both made it.</span><span lang="ta">இருவரும் வந்துசேர்ந்துவிட்டீர்கள்.</span></h2>
       <p><span lang="en">Palladium, Velachery. Nobody waited half an hour. Nobody said “5 minutes”.</span><span lang="ta">பலேடியம், வேளச்சேரி. யாரும் அரை மணி நேரம் காத்திருக்கவில்லை. யாரும் “5 நிமிடம்” என்று சொல்லவில்லை.</span></p>
     </div>
-    <p class="hint" aria-hidden="true"><span lang="en">Scroll to ride along</span><span lang="ta">உடன் பயணிக்க நகர்த்துங்கள்</span></p>
-    <p class="credit"><span lang="en">Real main roads and routes, © OpenStreetMap contributors</span><span lang="ta">உண்மையான சாலைகளும் வழிகளும், © OpenStreetMap பங்களிப்பாளர்கள்</span></p>
+    <div class="count" aria-hidden="true"><p class="ca"><b id="left-a">27</b><span><span lang="en">min for Meena</span><span lang="ta">நிமி, மீனா</span></span></p><p class="cb"><b id="left-b">31</b><span><span lang="en">min for Kavin</span><span lang="ta">நிமி, கவின்</span></span></p></div>
+    <p class="hint" aria-hidden="true"><span lang="en">Scroll to ride along</span><span lang="ta">உடன் பயணிக்க நகர்த்துங்கள்</span><i></i></p>
   </div>
 </section>
 
@@ -79,8 +95,8 @@
 
 <section class="film up" id="way" aria-label="A ride up the Kathipara flyover">
   <div class="screen">
-    <canvas id="ride" aria-hidden="true"></canvas>
     <div class="sign" aria-hidden="true"><svg viewBox="0 0 48 48" width="52" height="52"><path d="M6 40H22C31 40 30 14 41 14" fill="none" stroke="#17153B" stroke-width="7" stroke-linecap="round"/><path d="M34 5l10 9-10 9z" fill="#17153B"/><path d="M8 27h9M40 40h3" stroke="#17153B66" stroke-width="5" stroke-linecap="round"/></svg><p><b id="far"></b><span lang="en">Up onto the flyover</span><span lang="ta">மேம்பாலத்தில் ஏறுங்கள்</span></p></div>
+    <div class="wrist" aria-hidden="true"></div>
     <div class="line now" data-from="-1" data-to=".3">
       <h2><span lang="en">“Turn right” is no help at a flyover.</span><span lang="ta">மேம்பாலத்தில் “வலப்பக்கம் திரும்பு” உதவாது.</span></h2>
       <p><span lang="en">Two roads begin side by side. One climbs, one stays below. The app shows which one is yours, well before you get there.</span><span lang="ta">இரு சாலைகள் அருகருகே தொடங்கும். ஒன்று ஏறும், ஒன்று கீழேயே செல்லும். உங்களுடையது எது என்பதைச் செயலி முன்கூட்டியே காட்டும்.</span></p>
@@ -91,7 +107,7 @@
     </div>
     <div class="line" data-from=".7" data-to="2">
       <h2><span lang="en">Your watch tells your wrist.</span><span lang="ta">உங்கள் கடிகாரம் மணிக்கட்டில் தட்டிச் சொல்லும்.</span></h2>
-      <p><span lang="en">A Galaxy Watch shows the same road. It buzzes upwards for “up” and downwards for “stay below”, so your eyes stay on the traffic.</span><span lang="ta">Galaxy Watch அதே சாலையைக் காட்டும். “ஏறு” என்றால் அதிர்வு உயரும், “கீழே” என்றால் தாழும். உங்கள் கண்கள் போக்குவரத்தின் மீதே இருக்கட்டும்.</span></p>
+      <p><span lang="en">A Galaxy Watch shows the road too. It buzzes upwards for “up” and downwards for “stay below”, so your eyes stay on the traffic.</span><span lang="ta">Galaxy Watch உம் சாலையைக் காட்டும். “ஏறு” என்றால் அதிர்வு உயரும், “கீழே” என்றால் தாழும். உங்கள் கண்கள் போக்குவரத்தின் மீதே இருக்கட்டும்.</span></p>
       <p class="small"><span lang="en">Directions are on trial. Road signs and what you see come first.</span><span lang="ta">வழிகாட்டல் சோதனையில் உள்ளது. சாலை அறிவிப்புகளும் நீங்கள் காண்பதுமே முதன்மை.</span></p>
     </div>
   </div>
@@ -142,12 +158,11 @@
   <div class="in">
     <p><span lang="en">Places and roads are renewed every two hours from the newest OpenStreetMap, and the app says how old they are. Travel times come from road data and follow your real speed on the way. Traffic jams further ahead are not known.</span><span lang="ta">இடங்களும் சாலைகளும் இரண்டு மணி நேரத்திற்கு ஒருமுறை புதிய OpenStreetMap இலிருந்து புதுப்பிக்கப்படுகின்றன; அவை எப்போதைய நிலவரம் என்பதைச் செயலி சொல்லும். பயண நேரங்கள் சாலைத் தகவலிலிருந்து கணிக்கப்பட்டு, வழியில் உங்கள் உண்மையான வேகத்தைப் பின்பற்றும். முன்னால் உள்ள நெரிசல் தெரியாது.</span></p>
     <p id="fresh" hidden></p>
+    <p><span lang="en">Roads, both trips, buildings, coast and rivers on this page are the real ones from OpenStreetMap. Meena, Kavin, the traffic and the lights are made up.</span><span lang="ta">இந்தப் பக்கத்தில் உள்ள சாலைகள், இரு பயண வழிகள், கட்டடங்கள், கடற்கரை, ஆறுகள் அனைத்தும் OpenStreetMap இன் உண்மையான தகவல்கள். மீனா, கவின், போக்குவரத்து, விளக்குகள் கற்பனை.</span></p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Type: Anek Tamil by Ek Type (OFL) · <a href="privacy.html"><span lang="en">Privacy</span><span lang="ta">தனியுரிமை</span></a> · <a href="https://github.com/vikramma27/nearly-there-app/issues"><span lang="en">Questions and problems</span><span lang="ta">கேள்விகளும் சிக்கல்களும்</span></a></p>
   </div>
 </footer>
-<script src="assets/scene.js"></script>
-<script src="assets/film.js"></script>
-<script src="assets/up-data.js"></script>
-<script src="assets/up.js"></script>
+<script src="assets/page.js"></script>
+<script src="assets/world.js"></script>
 </body>
 </html>
