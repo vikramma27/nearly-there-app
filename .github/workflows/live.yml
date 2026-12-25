@@ -1,0 +1,95 @@
+# Keeps the places and roads of the app current. Every two hours the newest changes of OpenStreetMap are taken over, both are built anew,
+# compared with what is published, driven over by the app's own code, and only then published. If anything looks wrong, the last good data stays.
+# How it works: data/README.md
+name: Live data
+
+on:
+  schedule: [{ cron: "23 */2 * * *" }]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["data/**", ".github/workflows/live.yml"]
+
+permissions:
+  contents: write
+
+concurrency: { group: live, cancel-in-progress: false }
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: state
+          key: state-${{ hashFiles('data/area.py') }}-${{ steps.day.outputs.day }}-${{ github.run_id }}
+          restore-keys: state-${{ hashFiles('data/area.py') }}-${{ steps.day.outputs.day }}-
+      - uses: actions/cache@v4
+        with: { path: second, key: "second-${{ steps.day.outputs.day }}", restore-keys: second- }
+      - name: Tools
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y osmium-tool > /dev/null
+          pip -q install osmium shapely duckdb requests
+      - name: Once a day, Tamil Nadu from the whole extract
+        run: |
+          [ -f state/tn.pbf ] && exit 0
+          mkdir -p state
+          curl -fsSL --retry 3 -o south.pbf https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf
+          osmium tags-filter south.pbf r/ISO3166-2=IN-TN -o border.pbf
+          osmium export border.pbf --geometry-types=polygon -f geojson -o border.geojson
+          python data/area.py border.geojson state
+          osmium extract -p state/cut.geojson -s complete_ways --output-header='osmosis_replication_timestamp!' south.pbf -o state/tn.pbf
+          rm south.pbf
+      - name: The changes since then
+        run: |
+          for i in 1 2 3 4; do
+            code=0; pyosmium-up-to-date -v --server https://planet.openstreetmap.org/replication/hour --size 3000 state/tn.pbf || code=$?
+            [ $code -eq 0 ] && break; [ $code -eq 1 ] || exit $code
+          done
+          osmium extract -p state/cut.geojson -s complete_ways --output-header='osmosis_replication_timestamp!' state/tn.pbf -o new.pbf && mv new.pbf state/tn.pbf
+          osmium fileinfo -g header.option.osmosis_replication_timestamp state/tn.pbf | tee date.txt; ls -l state
+          python - <<'PY'
+          import datetime
+          at = datetime.datetime.fromisoformat(open("date.txt").read().strip().replace("Z", "+00:00"))
+          old = datetime.datetime.now(datetime.timezone.utc) - at
+          assert old < datetime.timedelta(hours=6), f"the newest change is {old} old"
+          PY
+      - name: Places and roads
+        run: |
+          mkdir -p out log
+          osmium tags-filter state/tn.pbf w/highway r/type=restriction -o roads.pbf &
+          osmium tags-filter state/tn.pbf nwr/amenity=cinema,theatre,restaurant,food_court,fast_food,cafe,marketplace nwr/shop nwr/tourism=hotel nwr/natural=beach nwr/leisure=park,garden n/entrance -o venues.pbf &
+          wait
+          run() { "$@" > "log/$(basename "$2" .py)${5:-}.txt" 2>&1; }
+          pids=()
+          (run python data/venues.py venues.pbf state/state.geojson out && python data/checked.py out/venues.json > log/checked.txt 2>&1 && python data/second.py out/venues.json second > log/second.txt 2>&1) & pids+=($!)
+          run python data/roads.py roads.pbf out all & pids+=($!)
+          run python data/roads.py roads.pbf out main & pids+=($!)
+          (run python data/guide.py roads.pbf out && python data/forks.py roads.pbf out/forks.json out/forks.tsv > log/forks.txt 2>&1) & pids+=($!)
+          bad=0; for p in "${pids[@]}"; do wait "$p" || bad=1; done
+          for f in log/*.txt; do echo "::group::$f"; tail -60 "$f"; echo "::endgroup::"; done; ls -l out; exit $bad
+      - name: What is published now
+        run: |
+          mkdir -p old
+          [ -f live.json ] || exit 0
+          python - <<'PY'
+          import json, pathlib, urllib.request, gzip
+          j = json.load(open("live.json"))
+          for k, name in {"venues": "venues.json", "all": "roads-all.ntr", "main": "roads-main.ntr", "guide": "guide.ntr"}.items():
+              b = urllib.request.urlopen(j["from"] + j["files"][k]["f"], timeout=120).read()
+              pathlib.Path("old", name).write_bytes(gzip.decompress(b) if k == "venues" else b)
+          PY
+      - name: Compare, and drive over it with the app's own code
+        run: |
+          set -o pipefail
+          python data/gate.py out old | tee -a "$GITHUB_STEP_SUMMARY"
+          java -Xmx3g -jar data/check.jar out old | tee check.txt
+          (echo '```'; tail -30 check.txt; echo '```') >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        run: python data/publish.py out "$(cat date.txt)" | tee -a "$GITHUB_STEP_SUMMARY"

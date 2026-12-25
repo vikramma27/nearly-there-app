@@ -1,0 +1,8 @@
+*.jar binary
+* text=auto eol=lf
+*.jar -text
+*.webp binary
+*.png binary
+*.apk binary
+*.ttf binary
+*.woff2 binary
