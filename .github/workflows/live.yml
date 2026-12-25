@@ -4,9 +4,11 @@
 name: Live data
 
 on:
-  # GitHub drops some of its starting times. So there is one every half hour, and most of them only find that the data is still new.
+  # GitHub drops many of its starting times. So there is one every half hour, and clock.yml starts this as well. Most starts only find that the data is still new.
   schedule: [{ cron: "8,38 * * * *" }]
   workflow_dispatch:
+    inputs:
+      only_if_old: { type: boolean, default: false, description: Only when the data is about two hours old }
   push:
     branches: [main]
     paths: ["data/**", ".github/workflows/live.yml"]
@@ -20,20 +22,30 @@ jobs:
   due:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions: { contents: read, actions: write }
     outputs: { go: "${{ steps.age.outputs.go }}" }
     steps:
       - uses: actions/checkout@v5
         with: { sparse-checkout: live.json, sparse-checkout-cone-mode: false }
       - id: age
+        env: { CHECK: "${{ github.event_name == 'schedule' || inputs.only_if_old == true }}" }
         run: |
           python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import datetime, json, os
           at = datetime.datetime.fromtimestamp(json.load(open("live.json"))["at"] / 1000, datetime.timezone.utc)
           old = datetime.datetime.now(datetime.timezone.utc) - at
-          go = os.environ["GITHUB_EVENT_NAME"] != "schedule" or old > datetime.timedelta(minutes=110)
+          go = os.environ["CHECK"] != "true" or old > datetime.timedelta(minutes=110)
           open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={str(go).lower()}\n")
           print(f"The data is of {at:%d %B, %H:%M} UTC, {old.total_seconds() / 60:.0f} minutes old:", "time for new data." if go else "still new.")
           PY
+      - name: The clock must be running
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" }
+        run: |
+          n=$(gh api "repos/$REPO/actions/workflows/clock.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          if [ "$n" -eq 0 ]; then gh workflow run clock.yml -R "$REPO" --ref main; fi
+          echo "Clocks running: $n"
 
   live:
     needs: due
