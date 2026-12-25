@@ -2,13 +2,15 @@
 
 Nearly There shows places, travel times and directions from open map data. This folder keeps them current, without a server and without cost.
 
-Every two hours the workflow [Live data](../.github/workflows/live.yml):
+About every two hours the workflow [Live data](../.github/workflows/live.yml):
 
 1. takes the newest changes of OpenStreetMap (a whole extract once a day, the hourly changes in between),
 2. builds the places, the roads for travel times and the roads for directions anew,
 3. compares the places with a second, independent list (Overture Maps),
 4. compares everything with what is published now (`gate.py`) and drives over the new roads with the app's own code (`check.jar`),
 5. publishes the files in the release [live](https://github.com/vikramma27/nearly-there-app/releases/tag/live) and beside the web page (`live/`, by the workflow [Page](../.github/workflows/pages.yml)), and names them in [live.json](../live.json).
+
+It may start every half hour, because GitHub drops some starting times. When the data is still new, it ends at once.
 
 The app asks the web page first and the release second, because some networks in India do not reach every server of the release files.
 
