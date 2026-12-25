@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-l="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nearly There on your Galaxy Watch</title>
+<meta name="theme-color" content="#17153B">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{const l=localStorage.getItem('l')||(navigator.language||'').slice(0,2);if(l==='ta')document.documentElement.dataset.l=document.documentElement.lang='ta'}catch(e){}</script>
+</head>
+<body>
+<header class="solid">
+  <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="36" height="36">Nearly There</a>
+  <nav><button id="lang" type="button"><span lang="en">தமிழ்</span><span lang="ta">English</span></button></nav>
+</header>
+<main><article><div class="in"><h1><span lang="en">Nearly There on your Galaxy Watch</span><span lang="ta">உங்கள் Galaxy Watch இல் Nearly There</span></h1>
+<p class="lead"><span lang="en">The watch shows both of you on the way, the road ahead, and buzzes before every turn. It gets no position and stores nothing. It works with the Galaxy Watch 4 and every later one.</span><span lang="ta">இருவரும் வரும் வழியையும் அடுத்த சாலையையும் கடிகாரம் காட்டும்; ஒவ்வொரு திருப்பத்துக்கும் முன் அதிரும். இருப்பிடம் எதுவும் அதற்கு வராது, எதுவும் சேமிக்கப்படாது. Galaxy Watch 4 மற்றும் அதற்குப் பிந்தையவற்றில் இயங்கும்.</span></p>
+<p><span lang="en">Watches cannot open a downloaded file, so the app goes there from a computer over Wi-Fi. That takes about five minutes, once.</span><span lang="ta">பதிவிறக்கிய கோப்பைக் கடிகாரத்தால் திறக்க முடியாது. எனவே கணினியிலிருந்து Wi-Fi வழியாக ஒரு முறை நிறுவ வேண்டும்; ஏறக்குறைய ஐந்து நிமிடங்கள் ஆகும்.</span></p>
+<ol class="steps">
+<li><span lang="en">On your phone, install Nearly There from this website. Both apps must come from here, or they will not talk to each other.</span><span lang="ta">கைபேசியில் இந்தத் தளத்திலிருந்து Nearly There ஐ நிறுவுங்கள். இரண்டும் இங்கிருந்து வந்தால்தான் ஒன்றோடொன்று பேசும்.</span></li>
+<li><span lang="en">On the watch: <b>Settings, About watch, Software information</b>. Tap <b>Software version</b> seven times. Then in <b>Developer options</b> switch on <b>ADB debugging</b> and <b>Wireless debugging</b>, and tap <b>Pair new device</b>.</span><span lang="ta">கடிகாரத்தில்: <b>Settings, About watch, Software information</b>. <b>Software version</b> ஐ ஏழு முறை தட்டுங்கள். பிறகு <b>Developer options</b> இல் <b>ADB debugging</b>, <b>Wireless debugging</b> இரண்டையும் இயக்கி, <b>Pair new device</b> ஐத் தட்டுங்கள்.</span></li>
+<li><span lang="en">On the computer, get Google’s <a href="https://developer.android.com/tools/releases/platform-tools">platform tools</a> and the <a href="https://github.com/vikramma27/nearly-there-app/releases/latest/download/nearly-there-watch.apk">watch app</a>. Then type, with the numbers that the watch shows:<br><code>adb pair 192.168.1.20:41234</code><br><code>adb connect 192.168.1.20:37123</code><br><code>adb install -r nearly-there-watch.apk</code></span><span lang="ta">கணினியில் Google இன் <a href="https://developer.android.com/tools/releases/platform-tools">platform tools</a> மற்றும் <a href="https://github.com/vikramma27/nearly-there-app/releases/latest/download/nearly-there-watch.apk">கடிகாரச் செயலியைப்</a> பதிவிறக்குங்கள். கடிகாரம் காட்டும் எண்களுடன் எழுதுங்கள்:<br><code>adb pair 192.168.1.20:41234</code><br><code>adb connect 192.168.1.20:37123</code><br><code>adb install -r nearly-there-watch.apk</code></span></li>
+<li><span lang="en">Switch <b>Wireless debugging</b> and <b>ADB debugging</b> off again. The app stays, and the open door is closed.</span><span lang="ta"><b>Wireless debugging</b>, <b>ADB debugging</b> இரண்டையும் மீண்டும் நிறுத்துங்கள். செயலி அப்படியே இருக்கும்; திறந்த கதவு மூடப்படும்.</span></li>
+</ol>
+</div></article></main>
+<script src="assets/film.js"></script>
+</body>
+</html>
