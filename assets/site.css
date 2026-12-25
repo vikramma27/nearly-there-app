@@ -79,6 +79,7 @@ nav a:hover,nav button:hover{background:#ffffff1f}
 .private li{font-size:clamp(19px,1.8vw,23px);line-height:1.45;font-weight:550;padding:20px 0;border-bottom:1.5px solid #ffffff40}
 .private li:last-child{border:0}
 .get{background:var(--sand)}
+.try{margin-top:26px;padding:18px 20px 8px;border:2px solid #17153B;border-radius:22px 22px 22px 4px}.try h3{margin:0 0 6px}.try p{font-size:16px;margin:0 0 6px}.try .wear{margin-top:6px}
 .wear{margin-top:22px}.wear a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:4px}
 code{font:500 15px/1.9 ui-monospace,Consolas,monospace;background:#17153B12;border-radius:7px;padding:3px 8px;overflow-wrap:anywhere}
 article .steps{margin-top:36px}

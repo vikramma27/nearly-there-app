@@ -4,6 +4,12 @@ document.getElementById('lang').onclick=()=>{const l=root.dataset.l==='ta'?'en':
 const head=document.querySelector('header')
 const rel=document.getElementById('release')
 if(rel)fetch('assets/release.json').then(r=>r.ok?r.json():null).then(r=>{if(r)rel.textContent=`${r.version} · ${r.mb} MB · ${r.date}`}).catch(()=>{})
+// How new the places and roads are. The app fetches the same file.
+const fresh=document.getElementById('fresh')
+if(fresh)fetch('live.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return
+const say=()=>{const ta=document.documentElement.lang==='ta',d=new Date(j.at).toLocaleString(ta?'ta-IN':'en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}),n=j.places.toLocaleString('en-IN')
+fresh.textContent=ta?`இப்போது: ${n} இடங்கள், வரைபடம் ${d} நிலவரம்`:`Right now: ${n} places, map as of ${d}`;fresh.hidden=false}
+say();new MutationObserver(say).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}).catch(()=>{})
 
 const film=document.querySelector('.film'),cv=document.getElementById('map')
 if(film&&cv&&window.CanvasRenderingContext2D){
