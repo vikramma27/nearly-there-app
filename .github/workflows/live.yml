@@ -78,10 +78,10 @@ jobs:
           mkdir -p old
           [ -f live.json ] || exit 0
           python - <<'PY'
-          import json, pathlib, urllib.request, gzip
+          import gzip, json, os, pathlib, urllib.request
           j = json.load(open("live.json"))
           for k, name in {"venues": "venues.json", "all": "roads-all.ntr", "main": "roads-main.ntr", "guide": "guide.ntr"}.items():
-              b = urllib.request.urlopen(j["from"] + j["files"][k]["f"], timeout=120).read()
+              b = urllib.request.urlopen(f"https://github.com/{os.environ['REPO']}/releases/download/live/" + j["files"][k]["f"], timeout=120).read()
               pathlib.Path("old", name).write_bytes(gzip.decompress(b) if k == "venues" else b)
           PY
       - name: Compare, and drive over it with the app's own code
@@ -93,3 +93,9 @@ jobs:
       - name: Publish
         if: github.ref == 'refs/heads/main'
         run: python data/publish.py out "$(cat date.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  page:
+    needs: live
+    if: github.ref == 'refs/heads/main'
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: ./.github/workflows/pages.yml

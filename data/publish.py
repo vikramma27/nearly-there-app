@@ -52,7 +52,10 @@ def main(d, at):
         f = f"{k}-{name}.{end}"
         (up / f).write_bytes(b)
         files[k] = {"f": f, "n": len(b), "sha": sha}
-    info = {"v": 1, "id": name, "at": int(when.timestamp() * 1000), "from": f"https://github.com/{REPO}/releases/download/{TAG}/", "places": len(json.loads((d / "venues.json").read_text("utf-8"))), "files": files}
+    # Two sources: some networks in India do not reach every server on which GitHub keeps the files of releases.
+    owner, repo = REPO.split("/")
+    info = {"v": 1, "id": name, "at": int(when.timestamp() * 1000), "from": [f"https://{owner}.github.io/{repo}/live/", f"https://github.com/{REPO}/releases/download/{TAG}/"],
+            "before": sorted({f["f"] for f in before["files"].values()} - {f["f"] for f in files.values()}), "places": len(json.loads((d / "venues.json").read_text("utf-8"))), "files": files}
 
     if subprocess.run(["gh", "release", "view", TAG, "-R", REPO], capture_output=True).returncode:
         run("gh", "release", "create", TAG, "-R", REPO, "--prerelease", "--latest=false", "--title", "Live data",

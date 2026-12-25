@@ -1,0 +1,43 @@
+# Puts the web page online, together with the newest places and roads (folder live/, which is not in git because it would grow by 30 MB every two hours).
+name: Page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions: { contents: read, pages: write, id-token: write }
+
+concurrency: { group: page, cancel-in-progress: false }
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: github-pages, url: "${{ steps.go.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - name: The page and the newest data
+        run: |
+          mkdir page && git archive HEAD | tar x -C page && rm -rf page/data page/.github page/.gitattributes
+          python - <<'PY'
+          import concurrent.futures, hashlib, json, pathlib, urllib.request
+          j = json.load(open("live.json"))
+          to = pathlib.Path("page/live"); to.mkdir()
+          # Those of the version before stay too, for phones that are in the middle of something.
+          names = {f["f"] for f in j["files"].values()} | set(j.get("before", []))
+          def get(n):
+              (to / n).write_bytes(urllib.request.urlopen(f"https://github.com/${{ github.repository }}/releases/download/live/{n}", timeout=120).read())
+          with concurrent.futures.ThreadPoolExecutor(6) as p:
+              list(p.map(get, names))
+          for f in j["files"].values():
+              assert hashlib.sha256((to / f["f"]).read_bytes()).hexdigest() == f["sha"], f
+          print(len(names), "files,", j["id"])
+          PY
+          du -sh page
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: page, retention-days: 1 }
+      - id: go
+        uses: actions/deploy-pages@v4
