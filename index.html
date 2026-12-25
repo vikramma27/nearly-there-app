@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-l="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nearly There</title>
+<meta name="description" content="A free Android app for two people in Tamil Nadu: pick a place that is fair to both, and see each other arrive.">
+<meta property="og:title" content="Nearly There">
+<meta property="og:description" content="Pick a fair place. See each other arrive.">
+<meta property="og:image" content="https://vikramma27.github.io/nearly-there-app/assets/card.png">
+<meta name="theme-color" content="#17153B">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>try{const l=localStorage.getItem('l')||(navigator.language||'').slice(0,2);if(l==='ta')document.documentElement.dataset.l=document.documentElement.lang='ta'}catch(e){}</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="36" height="36">Nearly There</a>
+  <nav>
+    <a href="#how"><span lang="en">How it works</span><span lang="ta">எப்படி</span></a>
+    <a href="#privacy"><span lang="en">Privacy</span><span lang="ta">தனியுரிமை</span></a>
+    <button id="lang" type="button"><span lang="en">தமிழ்</span><span lang="ta">English</span></button>
+  </nav>
+</header>
+
+<main id="top">
+<section class="film" aria-label="Two friends on their way through Chennai">
+  <div class="screen">
+    <canvas id="map" aria-hidden="true"></canvas>
+    <div class="line now" data-from="-1" data-to=".13">
+      <h1><span lang="en">Pick a fair place. See each other arrive.</span><span lang="ta">நியாயமான ஓர் இடம். இருவரும் வந்து சேர்வதைப் பாருங்கள்.</span></h1>
+      <p><span lang="en">A free Android app for two people in Tamil Nadu.</span><span lang="ta">தமிழ்நாட்டில் இருவருக்கான இலவச ஆண்ட்ராய்டு செயலி.</span></p>
+      <a class="go" href="#get"><span lang="en">Get the app</span><span lang="ta">செயலியைப் பெறு</span></a>
+    </div>
+    <div class="line" data-from=".15" data-to=".34">
+      <h2><span lang="en">Meena is at Chennai Central. Kavin is in Tambaram.</span><span lang="ta">மீனா சென்னை சென்ட்ரலில். கவின் தாம்பரத்தில்.</span></h2>
+      <p><span lang="en">She rides a two-wheeler. He takes the car. They want to meet.</span><span lang="ta">அவர் இருசக்கர வாகனத்தில். இவர் காரில். சந்திக்க வேண்டும்.</span></p>
+    </div>
+    <div class="line" data-from=".37" data-to=".53">
+      <h2><span lang="en">This is the middle of the map. It is fair to the map.</span><span lang="ta">இது வரைபடத்தின் நடு. வரைபடத்துக்கு மட்டுமே நியாயம்.</span></h2>
+      <p><span lang="en">It knows nothing of rivers, railway lines and one-way streets.</span><span lang="ta">ஆறுகள், ரயில் பாதைகள், ஒருவழிச் சாலைகள் அதற்குத் தெரியாது.</span></p>
+    </div>
+    <div class="line" data-from=".56" data-to=".79">
+      <h2><span lang="en"><b id="ta">27</b> minutes for her. <b id="tb">31</b> for him.</span><span lang="ta">அவருக்கு <b id="ta2">27</b> நிமிடம். இவருக்கு <b id="tb2">31</b>.</span></h2>
+      <p><span lang="en">Nearly There measures both trips along the real roads and looks for the place where they match.</span><span lang="ta">உண்மையான சாலைகளில் இரு பயணங்களையும் அளந்து, இரண்டும் பொருந்தும் இடத்தை Nearly There தேடுகிறது.</span></p>
+    </div>
+    <div class="line" data-from=".82" data-to="2">
+      <h2><span lang="en">You both made it.</span><span lang="ta">இருவரும் வந்துசேர்ந்துவிட்டீர்கள்.</span></h2>
+      <p><span lang="en">Palladium, Velachery. Nobody waited half an hour. Nobody said “5 minutes”.</span><span lang="ta">பலேடியம், வேளச்சேரி. யாரும் அரை மணி நேரம் காத்திருக்கவில்லை. யாரும் “5 நிமிடம்” என்று சொல்லவில்லை.</span></p>
+    </div>
+    <p class="hint" aria-hidden="true"><span lang="en">Scroll to ride along</span><span lang="ta">உடன் பயணிக்க நகர்த்துங்கள்</span></p>
+    <p class="credit"><span lang="en">Real main roads and routes, © OpenStreetMap contributors</span><span lang="ta">உண்மையான சாலைகளும் வழிகளும், © OpenStreetMap பங்களிப்பாளர்கள்</span></p>
+  </div>
+</section>
+
+<section class="says">
+  <div class="pin"><div class="in">
+    <h2><span lang="en"><span class="s1">Kavin says 5 minutes.</span> <span class="s2">The map says 18.</span></span><span lang="ta"><span class="s1">கவின் 5 நிமிடம் என்கிறார்.</span> <span class="s2">வரைபடம் 18 என்கிறது.</span></span></h2>
+    <p class="lead"><span lang="en">Once you both set off, each phone shows both of you on the way, with the time still to go. When your friend is close, you are told. No more “where are you?” calls.</span><span lang="ta">இருவரும் புறப்பட்டதும், இருவரும் வரும் வழியும் மீதமுள்ள நேரமும் இரண்டு கைபேசிகளிலும் தெரியும். நண்பர் அருகில் வந்ததும் சொல்லப்படும். இனி “எங்கே இருக்கிறாய்?” அழைப்புகள் வேண்டாம்.</span></p>
+    <div class="race" role="img" aria-label="You: 8 minutes to go. Kavin: 18 minutes to go.">
+      <div class="lane me" style="--p:42%"><span><span lang="en">You</span><span lang="ta">நீங்கள்</span></span><b>8 <small><span lang="en">min</span><span lang="ta">நிமி</span></small></b><i></i></div>
+      <div class="lane he" style="--p:94%"><span><span lang="en">Kavin</span><span lang="ta">கவின்</span></span><b><span id="kmin">18</span> <small><span lang="en">min</span><span lang="ta">நிமி</span></small></b><i></i></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="how" id="how">
+  <div class="pin"><div class="in">
+    <h2><span lang="en">From “where shall we meet?” to “there you are!”</span><span lang="ta">“எங்கே சந்திக்கலாம்?” முதல் “இதோ வந்துவிட்டாய்!” வரை</span></h2>
+    <ol>
+      <li><figure><img src="assets/shot-invite.webp" alt="" width="360" height="760" loading="lazy"></figure><h3><span lang="en">Invite one friend</span><span lang="ta">ஒரு நண்பரை அழையுங்கள்</span></h3><p><span lang="en">Set where you start and send the link. It works for one person and ends with the meetup.</span><span lang="ta">தொடங்கும் இடத்தை அமைத்து இணைப்பை அனுப்புங்கள். ஒருவருக்கு மட்டும்; சந்திப்புடன் முடிந்துவிடும்.</span></p></li>
+      <li><figure><img src="assets/shot-places.webp" alt="" width="360" height="760" loading="lazy"></figure><h3><span lang="en">Like the same place</span><span lang="ta">ஒரே இடத்தை விரும்புங்கள்</span></h3><p><span lang="en">Up to ten places, each with both travel times. When you both like one, it is settled.</span><span lang="ta">பத்து இடங்கள் வரை, ஒவ்வொன்றிலும் இருவரின் பயண நேரம். இருவருக்கும் ஒன்று பிடித்தால் முடிவாகிவிடும்.</span></p></li>
+      <li><figure><img src="assets/shot-trip.webp" alt="" width="360" height="760" loading="lazy"></figure><h3><span lang="en">See each other arrive</span><span lang="ta">வருவதைப் பாருங்கள்</span></h3><p><span lang="en">Share your way with one tap, stop with one tap. Your maps app shows the turns.</span><span lang="ta">ஒரே தட்டலில் பகிருங்கள், ஒரே தட்டலில் நிறுத்துங்கள். வழியை உங்கள் வரைபடச் செயலி காட்டும்.</span></p></li>
+    </ol>
+  </div></div>
+</section>
+
+<section class="private" id="privacy">
+  <div class="in two">
+    <div>
+      <h2><span lang="en">Your way there is nobody else’s business</span><span lang="ta">நீங்கள் வரும் வழி வேறு யாருக்கும் தேவையில்லை</span></h2>
+      <p class="lead"><span lang="en">Your position is the most private thing this app touches. So it is built to know it for as short a time as it can.</span><span lang="ta">உங்கள் இருப்பிடமே இந்தச் செயலி தொடும் மிகத் தனிப்பட்ட தகவல். எனவே முடிந்தவரை குறைந்த நேரமே அதை அறியும்படி உருவாக்கப்பட்டுள்ளது.</span></p>
+      <p><a href="privacy.html"><span lang="en">Read the privacy notice</span><span lang="ta">தனியுரிமை அறிவிப்பைப் படியுங்கள்</span></a></p>
+    </div>
+    <ul class="trace">
+      <li><span lang="en">Sharing starts only when you tap, for every meetup anew.</span><span lang="ta">ஒவ்வொரு சந்திப்பிலும் நீங்கள் தட்டினால் மட்டுமே பகிர்வு தொடங்கும்.</span></li>
+      <li><span lang="en">Only your one friend sees you. A third person is refused by the database itself.</span><span lang="ta">உங்கள் ஒரே நண்பர் மட்டுமே பார்ப்பார். மூன்றாமவரைத் தரவுத்தளமே மறுக்கும்.</span></li>
+      <li><span lang="en">Only your newest position is kept. Your route is never stored.</span><span lang="ta">கடைசி இருப்பிடம் மட்டுமே இருக்கும். வந்த வழி சேமிக்கப்படாது.</span></li>
+      <li><span lang="en">It is deleted when you stop, arrive or go offline.</span><span lang="ta">நிறுத்தும்போது, சேரும்போது, இணைப்பு அறும்போது நீக்கப்படும்.</span></li>
+      <li><span lang="en">No ads, no tracking, no contacts, no phone number.</span><span lang="ta">விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை, தொடர்புகள் இல்லை, தொலைபேசி எண் இல்லை.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="get" id="get">
+  <div class="in two">
+    <div>
+      <h2><span lang="en">Get Nearly There</span><span lang="ta">Nearly There ஐப் பெறுங்கள்</span></h2>
+      <p class="lead"><span lang="en">Free, for Android 8 or later, in English and Tamil. For people aged 18 or older. Both of you need the app.</span><span lang="ta">இலவசம். ஆண்ட்ராய்டு 8 அல்லது அதற்குப் பிந்தையது. ஆங்கிலம், தமிழ். 18 வயது நிரம்பியவர்களுக்கு. இருவருக்கும் செயலி தேவை.</span></p>
+      <div class="meet" aria-hidden="true"><i class="m"></i><i class="k"></i></div>
+      <a class="go dark" href="https://github.com/vikramma27/nearly-there-app/releases/latest/download/nearly-there.apk"><span lang="en">Download the app</span><span lang="ta">செயலியைப் பதிவிறக்கு</span></a>
+      <p class="fine" id="release"></p>
+    </div>
+    <ol class="steps">
+      <li><span lang="en">Open the downloaded file. Android asks whether your browser may install apps. Allow it for this once.</span><span lang="ta">பதிவிறக்கிய கோப்பைத் திறங்கள். உங்கள் உலாவி செயலிகளை நிறுவலாமா என்று ஆண்ட்ராய்டு கேட்கும். இம்முறை அனுமதியுங்கள்.</span></li>
+      <li><span lang="en">Android may warn you because the app does not come from the Play Store. It comes from this page and is signed by us.</span><span lang="ta">செயலி Play Store இலிருந்து வராததால் ஆண்ட்ராய்டு எச்சரிக்கலாம். இது இந்தப் பக்கத்திலிருந்து, எங்கள் கையொப்பத்துடன் வருகிறது.</span></li>
+      <li><span lang="en">Open Nearly There, enter your name, and send the first invite.</span><span lang="ta">Nearly There ஐத் திறந்து, பெயரை எழுதி, முதல் அழைப்பை அனுப்புங்கள்.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="in">
+    <p><span lang="en">Travel times are estimates from road data, without live traffic. Places come from OpenStreetMap; the app says which ones were checked and when.</span><span lang="ta">பயண நேரங்கள் சாலைத் தகவலிலிருந்து கணிக்கப்பட்டவை; நேரடி நெரிசல் கணக்கில் இல்லை. இடங்கள் OpenStreetMap இலிருந்து வருகின்றன; எவை, எப்போது சரிபார்க்கப்பட்டன என்பதைச் செயலி சொல்லும்.</span></p>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Type: Anek Tamil by Ek Type (OFL) · <a href="privacy.html"><span lang="en">Privacy</span><span lang="ta">தனியுரிமை</span></a> · <a href="https://github.com/vikramma27/nearly-there-app/issues"><span lang="en">Questions and problems</span><span lang="ta">கேள்விகளும் சிக்கல்களும்</span></a></p>
+  </div>
+</footer>
+<script src="assets/scene.js"></script>
+<script src="assets/film.js"></script>
+</body>
+</html>
