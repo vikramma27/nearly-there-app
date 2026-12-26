@@ -444,6 +444,7 @@ def main(out, state, second, web):
     good = [r for r in rows if r[7] in KINDS or r[6] in ("restaurant", "casual_eatery", "fast_food_restaurant", "cafe", "coffee_shop", "hotel", "resort", "movie_theater", "shopping_mall", "fashion_and_apparel_store", "department_store", "electronics_store", "park", "beach")]
     said["second list"] = from_second(good, pile, places, grid, streets, inside)
     said["own websites"] = from_web(places, pages)
+    places, said["put in order"] = tidy(places)
     places.sort(key=lambda v: (v["lat"], v["lon"], v["id"]))
     fuel, said["petrol stations"] = stations(read(out / "pumps.json", []), [r for r in rows if r[6] in ("gas_station", "fueling_station")], brands, inside, streets, pile)
     fuel.sort(key=lambda v: (v["lat"], v["lon"], v["id"]))
@@ -454,6 +455,58 @@ def main(out, state, second, web):
     (web / "todo.json").write_text(json.dumps([[v["w"], v["c"], "h" in v] for v in places if "w" in v], ensure_ascii=False), "utf-8", newline="\n")
     report(venues, places, fuel, said)
 
+
+
+# Nobody meets at these, or the name says nothing that would help to find the place.
+NOWHERE = re.compile(r"(?i)ration shop|\btnpds\b|\bpds cent|fair price shop|\b(high|higher secondary|government|govt|primary|matric\w*) school$|\b(boys|girls|mens|womens|ladies) hostel$")
+NAMELESS = re.compile(r"(?i)(the |a )?(tea ?(shop|stall)|restaura?[eu]?nt|hotel|shops?|store|cafe|coffee shop|bakery|mall|lodge|mess|food|juice shop|supermarket|textiles?)")
+NAMELESS_GREEN = re.compile(r"(?i)(the )?(park|garden|beach|playground)")
+EATING = ("restaurant", "cafe")
+
+
+def clean(t):
+    """Text that went through the wrong alphabet once, line breaks, double blanks, and commas at the ends."""
+    if re.search(r"[âÃÂ]", t):
+        try:
+            t = t.encode("cp1252").decode("utf-8")
+        except UnicodeError:
+            # Only parts of it are wrong.
+            t = re.sub(r"[âÃÂ][^\x00-\x7f]{1,2}", lambda m: _back(m[0]), t)
+    return re.sub(r"\s+", " ", t).strip(" ,;-")
+
+
+def _back(t):
+    try:
+        return t.encode("cp1252").decode("utf-8")
+    except UnicodeError:
+        return " "
+
+
+def tidy(places):
+    n, kept, grid = collections.Counter(), [], Grid()
+    # Whoever is checked, and then whoever has more to say, stays when a place is there twice.
+    for v in sorted(places, key=lambda v: ("t" not in v, "o" in v, -len(v), v["id"])):
+        for k in ("n", "ta", "a"):
+            if k in v:
+                t = clean(v[k])
+                n["text repaired"] += t != v[k]
+                v[k] = t
+        if "a" in v and not v["a"]:
+            del v["a"]
+        if "t" not in v and (not v["n"] or NOWHERE.search(v["n"]) or (NAMELESS_GREEN if v["c"] in ("park", "beach") else NAMELESS).fullmatch(v["n"])):
+            n["no place to meet, or no name"] += 1
+            continue
+        key = lambda x: re.sub(r"[^a-z0-9\u0b80-\u0bff]", "", x["n"].lower().replace("&", "and"))
+        twin = next((x for m, x in grid.near(v["lat"], v["lon"], 100) if key(x) == key(v) and (x["c"] == v["c"] or x["c"] in EATING and v["c"] in EATING)), None)
+        if twin:
+            n["there twice"] += 1
+            for k in ("ta", "a", "q", "w", "k", "g"):
+                if k in v and k not in twin:
+                    twin[k] = v[k]
+            continue
+        kept.append(v)
+        grid.add(v)
+    return kept, n
 
 
 def report(venues, places, fuel, said):
