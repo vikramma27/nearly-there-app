@@ -447,6 +447,12 @@ def main(out, state, second, web):
     places, said["put in order"] = tidy(places)
     places.sort(key=lambda v: (v["lat"], v["lon"], v["id"]))
     fuel, said["petrol stations"] = stations(read(out / "pumps.json", []), [r for r in rows if r[6] in ("gas_station", "fueling_station")], brands, inside, streets, pile)
+    for v in fuel:
+        v["n"] = clean(v["n"]) or v["n"]
+        if "a" in v:
+            v["a"] = address(v["a"])
+            if not v["a"]:
+                del v["a"]
     fuel.sort(key=lambda v: (v["lat"], v["lon"], v["id"]))
     for name, x in (("places", places), ("fuel", fuel)):
         assert len({v["id"] for v in x}) == len(x), f"{name}: something is there twice"
@@ -475,6 +481,12 @@ def clean(t):
     return re.sub(r"\s+", " ", t).strip(" ,;-")
 
 
+def address(t):
+    """Without the tax and telephone numbers that some lists write into it."""
+    t = re.sub(r"(?i)\b((gs)?tin|lock|lk|dealer|ro)\b[ .:]*(no|code)?[ .:]*\d{8,}\b|\b\d{10,}\b", " ", clean(t))
+    return clean(re.sub(r"\s*,(\s*,)+", ",", re.sub(r"\s+,", ",", t)))
+
+
 def _back(t):
     try:
         return t.encode("cp1252").decode("utf-8")
@@ -488,7 +500,7 @@ def tidy(places):
     for v in sorted(places, key=lambda v: ("t" not in v, "o" in v, -len(v), v["id"])):
         for k in ("n", "ta", "a"):
             if k in v:
-                t = clean(v[k])
+                t = (address if k == "a" else clean)(v[k])
                 n["text repaired"] += t != v[k]
                 v[k] = t
         if "a" in v and not v["a"]:
