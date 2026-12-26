@@ -235,13 +235,15 @@ def from_second(rows, pile, places, grid, streets, inside):
         if fine not in KINDS or not inside(lat, lon):
             continue
         c, k, (least, enough) = KINDS[fine]
+        if c == "hotel" and re.search(r"(?i)\brestaurant\b", name):
+            c = "restaurant"
         if sure < least:
             continue
         if c == "mall" and re.search(r"(?i)shopping|maxfashion", f"{name} {w or ''}"):
             c = "shopping"  # what small towns call a shopping mall is a big shop
         bad = NOT.search(name) or BUDGET.search(w or "") or not re.search(r"[a-zA-Z\u0b80-\u0bff]{3}", name) or len(name) > 60 or re.search(r"\d{5}|https?:|@|#", name)
         bad = bad or c == "hotel" and (NO_HOTEL.search(name) or not HOTEL_WORDS.search(f"{name} {own or ''}")) or c in MUST and (not MUST[c].search(name) or MUST_NOT[c].search(name))
-        bad = bad or c in ("restaurant", "cafe") and re.search(r"(?i)\bbar$|\b(wine|beer|pub)\b|oyo", name)
+        bad = bad or c in ("restaurant", "cafe") and re.search(r"(?i)\bbar$|\b(wine|beer|pub|copiers?|computers?|mobiles?|printers?|printing|electronics?|electricals?|furniture|hardware|textiles?|jewell\w*|tailors?|motors?|tyres?|finance|medicals?|stationery|videos?|flowers?)\b|oyo", name)
         if bad:
             n["no place to meet"] += 1
             continue
