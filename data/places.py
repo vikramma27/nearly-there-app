@@ -301,7 +301,10 @@ def from_web(places, web):
         x = here[0] if here else r["x"][0] if len(r.get("x", [])) == 1 else None
         if not x or not here and x.get("at") and metres(v["lat"], v["lon"], *x["at"]) > 3000:
             continue
-        h = hours.schema(x.get("oh"), x.get("os")) if v["c"] != "hotel" else None
+        # The first page of a chain tells the hours of its office, and a hotel's page those of its reception.
+        h = hours.schema(x.get("oh"), x.get("os")) if v["c"] != "hotel" and (here or "b" not in v) else None
+        if h == "24/7" and v["c"] in ("restaurant", "cafe"):
+            h = None
         if h and "h" not in v:
             v["h"], v["hs"], v["hd"] = h, "w", r["d"]
             n["hours"] += 1

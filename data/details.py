@@ -67,7 +67,9 @@ def price(text, category):
     if not t or len(t) > 60 or re.search(r"(?i)\b(lkr|rub|usd|eur|gbp|aed|sgd|myr)\b|[$€£?]", t):
         return {}
     if re.fullmatch(r"(₹\s*){1,4}", t):
-        return {"p": t.count("₹")}
+        # One ₹ for a hotel is what the makers of websites leave in when nobody fills it in.
+        n = t.count("₹")
+        return {"p": n} if category in ("restaurant", "cafe") or category == "hotel" and n > 1 else {}
     if re.fullmatch(r"(?i)((rs\.?|inr)\s*){2,4}", t) or ";" in t:
         return {}
     if re.search(r"(?i)[a-z]", re.sub(r"(?i)\b(rs|inr|rupees|per|for|a|one|two|person|people|night|onwards|to|from|approx|avg|average|cost|starting|starts|at|pax|head|onward)\b\.?", "", t)):
