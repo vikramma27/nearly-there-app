@@ -42,7 +42,11 @@ def main(d, at):
     guide = (d / "guide.ntr").read_bytes()
     content = {"venues": ("json.gz", gzip.compress((d / "venues.json").read_bytes(), 9, mtime=0)), "all": ("ntr", (d / "roads-all.ntr").read_bytes()), "main": ("ntr", (d / "roads-main.ntr").read_bytes()),
                "guide": ("ntr", guide), "index": ("idx", index(guide)), "forks": ("tsv", (d / "forks.tsv").read_bytes())}
-    files = {}
+    for k in ("places", "fuel"):
+        if (d / f"{k}.json").exists():
+            content[k] = ("json.gz", gzip.compress((d / f"{k}.json").read_bytes(), 9, mtime=0))
+    # When there is no new big list, the last one stays.
+    files = {k: before["files"][k] for k in ("places", "fuel") if k not in content and k in before["files"]}
     for k, (end, b) in content.items():
         sha = hashlib.sha256(b).hexdigest()
         old = before["files"].get(k)
@@ -56,13 +60,21 @@ def main(d, at):
     owner, repo = REPO.split("/")
     info = {"v": 1, "id": name, "at": int(when.timestamp() * 1000), "from": [f"https://{owner}.github.io/{repo}/live/", f"https://github.com/{REPO}/releases/download/{TAG}/"],
             "before": sorted({f["f"] for f in before["files"].values()} - {f["f"] for f in files.values()}), "places": len(json.loads((d / "venues.json").read_text("utf-8"))), "files": files}
+    if "places" in content:
+        info["all"] = len(json.loads((d / "places.json").read_text("utf-8")))
+    elif "all" in before:
+        info["all"] = before["all"]
 
     if subprocess.run(["gh", "release", "view", TAG, "-R", REPO], capture_output=True).returncode:
         run("gh", "release", "create", TAG, "-R", REPO, "--prerelease", "--latest=false", "--title", "Live data",
-            "--notes", "Places and roads for the app, renewed every two hours from OpenStreetMap (© OpenStreetMap contributors, ODbL). The app fetches them by itself. To install the app, take the newest version instead.")
+            "--notes", "Places and roads for the app, renewed every two hours from OpenStreetMap (© OpenStreetMap contributors, ODbL), Overture Maps and the brands' own shop finders. The app fetches them by itself. To install the app, take the newest version instead.")
     new = sorted(str(f) for f in up.iterdir())
     if new:
         run("gh", "release", "upload", TAG, "-R", REPO, "--clobber", *new)
+    # What the websites said, in case the cache of the workflow gets lost. The app does not need it.
+    if pathlib.Path("web/pages.json").exists():
+        pathlib.Path("web.json.gz").write_bytes(gzip.compress(pathlib.Path("web/pages.json").read_bytes(), 9, mtime=0))
+        run("gh", "release", "upload", TAG, "-R", REPO, "--clobber", "web.json.gz")
     for k, f in files.items():
         got = run("gh", "api", f"repos/{REPO}/releases/tags/{TAG}", "--jq", f'.assets[]|select(.name=="{f["f"]}")|.size').strip()
         assert got == str(f["n"]), f"{f['f']}: {got} bytes there, {f['n']} here"
@@ -82,7 +94,7 @@ def main(d, at):
         sys.exit("could not push live.json")
 
     # Old files go after a few days. What live.json names now or named before always stays.
-    needed = {f["f"] for x in (info, before) for f in x["files"].values()} | {"live.json"}
+    needed = {f["f"] for x in (info, before) for f in x["files"].values()} | {"live.json", "web.json.gz"}
     old = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=KEEP)
     gone = 0
     for line in run("gh", "api", "--paginate", f"repos/{REPO}/releases/tags/{TAG}", "--jq", '.assets[]|"\\(.name) \\(.created_at)"').splitlines():

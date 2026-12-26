@@ -52,6 +52,7 @@ jobs:
     if: needs.due.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs: { published: "${{ steps.publish.outputs.done }}" }
     env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" }
     steps:
       - uses: actions/checkout@v5
@@ -63,7 +64,10 @@ jobs:
           key: state-${{ hashFiles('data/area.py') }}-${{ steps.day.outputs.day }}-${{ github.run_id }}
           restore-keys: state-${{ hashFiles('data/area.py') }}-${{ steps.day.outputs.day }}-
       - uses: actions/cache@v4
-        with: { path: second, key: "second-${{ steps.day.outputs.day }}", restore-keys: second- }
+        with: { path: second, key: "second-${{ steps.day.outputs.day }}-2", restore-keys: second- }
+      # What the brands' shop finders and the places' own websites said. It is renewed little by little.
+      - uses: actions/cache@v4
+        with: { path: web, key: "web-${{ github.run_id }}", restore-keys: web- }
       - name: Tools
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y osmium-tool > /dev/null
@@ -92,15 +96,28 @@ jobs:
           old = datetime.datetime.now(datetime.timezone.utc) - at
           assert old < datetime.timedelta(hours=6), f"the newest change is {old} old"
           PY
+      - name: Once a day, the names of streets and quarters
+        run: |
+          [ -f state/streets.json.gz ] && exit 0
+          osmium tags-filter state/tn.pbf w/highway -o h.pbf
+          osmium tags-filter h.pbf w/name w/name:en w/alt_name w/old_name -o ways.pbf
+          osmium tags-filter -R state/tn.pbf n/place -o spots.pbf
+          python data/streets.py ways.pbf spots.pbf state/streets.json.gz
       - name: Places and roads
         run: |
-          mkdir -p out log
+          mkdir -p out log web
+          [ -f web/pages.json ] || curl -fsSL "https://github.com/$REPO/releases/download/live/web.json.gz" | gunzip > web/pages.json || rm -f web/pages.json
           osmium tags-filter state/tn.pbf w/highway r/type=restriction -o roads.pbf &
-          osmium tags-filter state/tn.pbf nwr/amenity=cinema,theatre,restaurant,food_court,fast_food,cafe,marketplace nwr/shop nwr/tourism=hotel nwr/natural=beach nwr/leisure=park,garden n/entrance -o venues.pbf &
+          osmium tags-filter state/tn.pbf nwr/amenity=cinema,theatre,restaurant,food_court,fast_food,cafe,marketplace,fuel nwr/shop nwr/tourism=hotel nwr/natural=beach nwr/leisure=park,garden n/entrance -o venues.pbf &
           wait
           run() { "$@" > "log/$(basename "$2" .py)${5:-}.txt" 2>&1; }
+          # The big list may fail without harm: then the last good one stays, and the job ends red so that somebody looks.
+          big() { python data/places.py out state second web > log/places.txt 2>&1; }
           pids=()
-          (run python data/venues.py venues.pbf state/state.geojson out && python data/checked.py out/venues.json > log/checked.txt 2>&1 && python data/second.py out/venues.json second > log/second.txt 2>&1) & pids+=($!)
+          (python data/brands.py web > log/brands.txt 2>&1) & brands=$!
+          (run python data/venues.py venues.pbf state/state.geojson out && python data/checked.py out/venues.json > log/checked.txt 2>&1 && python data/second.py out/venues.json second > log/second.txt 2>&1 || exit 1
+           for i in $(seq 90); do [ -d "/proc/$brands" ] || break; sleep 1; done
+           if big; then timeout 200 python data/web.py web 100 > log/web.txt 2>&1 || true; big || true; fi; exit 0) & pids+=($!)
           run python data/roads.py roads.pbf out all & pids+=($!)
           run python data/roads.py roads.pbf out main & pids+=($!)
           (run python data/guide.py roads.pbf out && python data/forks.py roads.pbf out/forks.json out/forks.tsv > log/forks.txt 2>&1) & pids+=($!)
@@ -113,9 +130,11 @@ jobs:
           python - <<'PY'
           import gzip, json, os, pathlib, urllib.request
           j = json.load(open("live.json"))
-          for k, name in {"venues": "venues.json", "all": "roads-all.ntr", "main": "roads-main.ntr", "guide": "guide.ntr"}.items():
+          for k, name in {"venues": "venues.json", "all": "roads-all.ntr", "main": "roads-main.ntr", "guide": "guide.ntr", "places": "places.json", "fuel": "fuel.json"}.items():
+              if k not in j["files"]:
+                  continue  # not published yet
               b = urllib.request.urlopen(f"https://github.com/{os.environ['REPO']}/releases/download/live/" + j["files"][k]["f"], timeout=120).read()
-              pathlib.Path("old", name).write_bytes(gzip.decompress(b) if k == "venues" else b)
+              pathlib.Path("old", name).write_bytes(gzip.decompress(b) if name.endswith(".json") else b)
           PY
       - name: Compare, and drive over it with the app's own code
         run: |
@@ -125,10 +144,26 @@ jobs:
           (echo '```'; tail -30 check.txt; echo '```') >> "$GITHUB_STEP_SUMMARY"
       - name: Publish
         if: github.ref == 'refs/heads/main'
-        run: python data/publish.py out "$(cat date.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+        id: publish
+        run: |
+          set -o pipefail
+          python data/publish.py out "$(cat date.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      - name: Everything as built here, to look at
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lists
+          retention-days: 3
+          path: |
+            out/*.json
+            log
+            web
+      - name: The big list and the petrol stations must be new as well
+        run: "[ -f out/places.json ] && [ -f out/fuel.json ]"
 
   page:
     needs: live
-    if: github.ref == 'refs/heads/main'
+    if: always() && github.ref == 'refs/heads/main' && needs.live.outputs.published == 'true'
     permissions: { contents: read, pages: write, id-token: write }
     uses: ./.github/workflows/pages.yml

@@ -42,18 +42,23 @@ def metres(a, b, c, d):
     return math.hypot((a - c) * 111_195, (b - d) * 111_195 * math.cos(math.radians(a)))
 
 
+def fetch(db, source, to):
+    """What `places.py` and `fuel.py` need of the second list as well."""
+    db.execute(f"""copy (select id, names.primary as n, bbox.ymin as lat, bbox.xmin as lon, confidence as c, operating_status as st, basic_category as kind, taxonomy.primary as fine,
+            brand.names.primary as br, phones[1] as q, websites[1] as w, addresses[1].freeform as a, addresses[1].locality as l, sources[1].dataset as ds, sources[1].update_time as u
+        from read_parquet('{source}') where bbox.xmin between 76.2 and 80.4 and bbox.ymin between 8.0 and 13.6 and names.primary is not null) to '{to.as_posix()}' (format parquet, compression zstd)""")
+
+
 def main(path, cache):
     cache = pathlib.Path(cache)
     cache.mkdir(exist_ok=True)
     listing = urllib.request.urlopen(BUCKET + "?list-type=2&prefix=release/&delimiter=/", timeout=60).read().decode()
     release = max(re.findall(r"release/(\d{4}-\d\d-\d\d\.\d+)/", listing))
-    kept = cache / f"{release}.parquet"
+    kept = cache / f"{release}-2.parquet"
     db = duckdb.connect()
     if not kept.exists():
         db.execute("install httpfs; load httpfs; set s3_region='us-west-2'")
-        db.execute(f"""copy (select names.primary as n, bbox.ymin as lat, bbox.xmin as lon, confidence as c, operating_status as st
-            from read_parquet('s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*')
-            where bbox.xmin between 76.2 and 80.4 and bbox.ymin between 8.0 and 13.6 and names.primary is not null) to '{kept.as_posix()}' (format parquet)""")
+        fetch(db, f"s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*", kept)
         for f in cache.glob("*.parquet"):
             if f != kept:
                 f.unlink()

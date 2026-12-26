@@ -36,6 +36,7 @@ def alike(now, c):
 path = pathlib.Path(sys.argv[1])
 venues = json.loads(path.read_text("utf-8"))
 by = {v["id"]: v for v in venues}
+official = []
 for v in venues:
     v.pop("t", None), v.pop("d", None)
 for f in sorted(HERE.glob("*.json")):
@@ -68,10 +69,12 @@ for f in sorted(HERE.glob("*.json")):
         if c.get("hours") and not any(w in name for w in NO_HOURS):
             if HOURS.match(c["hours"]):
                 v["h"] = c["hours"]
+                official.append(v["id"])
                 hours += 1
             else:
                 print("  hours not understood:", c["name"], c["hours"])
         done += 1
     print(f"{f.stem}: {done} checked online, {hours} with official hours, {skipped} left out")
+(path.parent / "official.json").write_text(json.dumps(official))  # whose hours are from the official page
 path.write_text(json.dumps(venues, ensure_ascii=False, separators=(",", ":")), "utf-8", newline="\n")
 print("total checked:", sum("t" in v for v in venues))
