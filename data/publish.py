@@ -53,7 +53,8 @@ def main(d, at):
         if old and old["sha"] == sha:
             files[k] = old  # nothing has changed, so no phone has to fetch it again
             continue
-        f = f"{k}-{name}.{end}"
+        # Two runs may build from the same map. Then the name alone would not tell their files apart.
+        f = f"{k}-{name}-{sha[:6]}.{end}"
         (up / f).write_bytes(b)
         files[k] = {"f": f, "n": len(b), "sha": sha}
     # Two sources: some networks in India do not reach every server on which GitHub keeps the files of releases.
@@ -83,13 +84,18 @@ def main(d, at):
     run("gh", "release", "upload", TAG, "-R", REPO, "--clobber", str(up / "live.json"))
     run("git", "config", "user.name", "Live data")
     run("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
-    run("git", "add", "live.json")
-    run("git", "commit", "-m", f"Live data of {when:%d %B %Y, %H:%M} UTC")
     for i in range(5):
+        # On top of what is there now: another run or a change of the page may have come first. The newest live.json is the one of this run.
+        run("git", "fetch", "origin", "main")
+        run("git", "reset", "--hard", "FETCH_HEAD")
+        pathlib.Path("live.json").write_text(json.dumps(info), "utf-8")
+        run("git", "add", "live.json")
+        if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
+            break
+        run("git", "commit", "-m", f"Live data of {when:%d %B %Y, %H:%M} UTC")
         if subprocess.run(["git", "push", "origin", "HEAD:main"], capture_output=True).returncode == 0:
             break
         time.sleep(5)
-        run("git", "pull", "--rebase", "origin", "main")
     else:
         sys.exit("could not push live.json")
 

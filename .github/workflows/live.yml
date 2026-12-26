@@ -55,7 +55,9 @@ jobs:
     outputs: { published: "${{ steps.publish.outputs.done }}" }
     env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" }
     steps:
+      # The newest state of the branch, not the one that was there when this run was put in the queue.
       - uses: actions/checkout@v5
+        with: { ref: "${{ github.ref_name }}" }
       - id: day
         run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
