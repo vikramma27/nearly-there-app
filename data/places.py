@@ -66,6 +66,12 @@ WEAK = {"chennai", "madurai", "coimbatore", "salem", "trichy", "tiruchirappalli"
         "center", "kitchen", "juice", "bake", "cream", "tamil", "nadu", "lakshmi", "murugan", "ganesh", "arabian", "chinese", "pizza", "burger", "chicken", "shop", "stores", "branch", "regency", "classic", "star", "saravana", "krishna", "vilas", "amman"}
 
 
+# What the second list calls a place must fit to what it is on the map, before its telephone number is taken over. A shop next to the park often carries the park's name.
+FOODS = re.compile(r"restaurant|eatery|cafe|coffee|food|bar$|beverage|juice|bakery|dessert|ice_cream|tea_room|gastropub|shopping$")
+FITS = {"restaurant": FOODS, "cafe": FOODS, "hotel": re.compile(r"hotel|resort|lodging|bed_and|inn$|restaurant|event_venue"), "theatre": re.compile(r"theat|cinema|venue|arts_and"), "mall": re.compile(r"shopping|department"),
+        "shopping": re.compile(r"store|shop|retail|wholesaler|market|tailor|pharmacy"), "park": re.compile(r"park$|garden|playground|recreation|zoo|lake|historic|attraction"), "beach": re.compile(r"beach|attraction")}
+
+
 class Grid:
     """Finds what lies near a spot."""
     def __init__(self, step=.0025):
@@ -177,11 +183,13 @@ def from_brands(all_of_them, places, grid, inside):
         if not name:
             continue
         h, q, w = hours.clean(p.get("opening_hours")), details.phone(p.get("phone")), details.site(p.get("website"))
+        if h and re.search(r":\d?[1-46-9]\b", h) and not h.endswith("23:59"):
+            h = None  # nobody opens at 10:27, that was a slip of the hand
         a = details.address(p.get("addr:full") or p.get("addr:street_address"), p.get("addr:city"))
         brand = SHOWN.get(p.get("brand"), p.get("brand")) if p.get("brand") != "Domino's" else "Domino's"
         key = brand_word(brand or name)
         hotel = BRANDS.get(spider, ("",))[0] == "hotel"
-        best = min(((m, v) for m, v in grid.near(lat, lon, 220 if hotel else 150) if (same(words(v["n"]), words(name)) >= .8 or not hotel and (brand_word(v["n"]) .startswith(key[:6]) or brand_word(v.get("b", "")).startswith(key[:6])))), key=lambda x: x[0], default=None)
+        best = min(((m, v) for m, v in grid.near(lat, lon, 220 if hotel else 150) if (same(words(v["n"]), words(name)) >= .8 if hotel else v["c"] in ("restaurant", "cafe", "shopping") and (brand_word(v["n"]).startswith(key[:6]) or brand_word(v.get("b", "")).startswith(key[:6])))), key=lambda x: x[0], default=None)
         if best:
             v = best[1]
             if h and (v.get("t") is None or "h" not in v):
@@ -220,7 +228,7 @@ def from_second(rows, pile, places, grid, streets, inside):
             v = best[2]
             # A shop inside a mall often has the mall's name as well. So every other word must come from the address.
             more = tokens(name) - tokens(v["n"]) - set(re.findall(r"[a-z]+", f"{a or ''} {l or ''}".lower()))
-            if best[0] >= .9 and sure >= .6 and ds != "Foursquare" and not more and (v["c"] != "mall" or fine == "shopping_mall") and not BUDGET.search(w or ""):
+            if best[0] >= .9 and sure >= .6 and ds != "Foursquare" and not more and (tokens(name) or not tokens(v["n"])) and FITS[v["c"]].search(fine or kind or "-") and (v["c"] != "mall" or fine == "shopping_mall") and not BUDGET.search(w or ""):
                 fill(v, q=q, w=own, a=a if sure >= .8 else None)
                 n["known already"] += 1
             continue
