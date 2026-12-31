@@ -76,7 +76,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: "9.9.2", cache-disabled: true }
       # Everybody can read this log, so it shows only what is wrong.
-      - run: gradle --console=plain --continue :app:lintRelease :watch:lintRelease > lint.log 2>&1 || { grep -hE ' Error: |^e: |went wrong' lint.log | sort -u | head -40; exit 1; }
+      - run: |
+          gradle --console=plain --continue :app:lintRelease :watch:lintRelease > lint.log 2>&1 || { grep -hE ' Error: |^e: |went wrong' lint.log | sort -u | head -40; exit 1; }
 
   build:
     needs: due
